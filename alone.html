@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#010403">
+  <title>TOUCH BY TEAM ALONE</title>
+
+  <link rel="icon" type="image/jpeg" href="https://i.hizliresim.com/33mupa5.jpg">
+  <link rel="apple-touch-icon" href="https://i.hizliresim.com/33mupa5.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --green: #00ff66;
+      --green-soft: #00c853;
+      --cyan: #00e5ff;
+      --red: #ff294d;
+      --white: #eafff1;
+      --muted: #67977a;
+      --void: #010403;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 12px;
+      color: var(--green);
+      font-family: "Fira Code", "Courier New", monospace;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(0, 255, 102, 0.08), transparent 38%),
+        radial-gradient(circle at 15% 85%, rgba(0, 229, 255, 0.035), transparent 32%),
+        var(--void);
+    }
+
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    ::selection {
+      color: #001408;
+      background: var(--green);
+    }
+
+    /* Background layers */
+    #matrix,
+    .grid,
+    .scanlines,
+    .vignette,
+    .sweep {
+      position: fixed;
+      pointer-events: none;
+    }
+
+    #matrix {
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.3;
+    }
+
+    .grid {
+      inset: 0;
+      z-index: 1;
+      opacity: 0.32;
+      background-image:
+        linear-gradient(rgba(0, 255, 102, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 102, 0.04) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(circle at center, black, transparent 80%);
+      -webkit-mask-image: radial-gradient(circle at center, black, transparent 80%);
+    }
+
+    .scanlines {
+      inset: 0;
+      z-index: 50;
+      opacity: 0.5;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 2px,
+        rgba(0, 0, 0, 0.28) 3px,
+        rgba(0, 0, 0, 0.28) 4px
+      );
+    }
+
+    .vignette {
+      inset: 0;
+      z-index: 51;
+      background:
+        radial-gradient(ellipse at center, transparent 42%, rgba(0, 0, 0, 0.88) 115%);
+    }
+
+    .sweep {
+      top: -180px;
+      left: 0;
+      z-index: 52;
+      width: 100%;
+      height: 150px;
+      opacity: 0.45;
+      background: linear-gradient(
+        to bottom,
+        transparent,
+        rgba(0, 255, 102, 0.07),
+        rgba(0, 255, 102, 0.14),
+        transparent
+      );
+      animation: screenSweep 7s linear infinite;
+    }
+
+    /* Fixed HUD information */
+    .hud {
+      position: fixed;
+      z-index: 20;
+      color: rgba(0, 255, 102, 0.42);
+      font-family: "Share Tech Mono", monospace;
+      font-size: 10px;
+      line-height: 1.75;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .hud-left {
+      top: 16px;
+      left: 18px;
+    }
+
+    .hud-right {
+      right: 18px;
+      bottom: 16px;
+      text-align: right;
+    }
+
+    .hud span {
+      color: rgba(234, 255, 241, 0.58);
+    }
+
+    /* Main terminal */
+    .shell {
+      position: relative;
+      z-index: 10;
+      width: min(760px, 94vw);
+      max-height: calc(100dvh - 24px);
+    }
+
+    .panel {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(0, 255, 102, 0.43);
+      background:
+        linear-gradient(145deg, rgba(4, 17, 10, 0.93), rgba(1, 6, 3, 0.9));
+      box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.8),
+        0 0 55px rgba(0, 255, 102, 0.12),
+        inset 0 0 65px rgba(0, 255, 102, 0.035);
+      backdrop-filter: blur(9px);
+      -webkit-backdrop-filter: blur(9px);
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        115deg,
+        transparent 32%,
+        rgba(0, 255, 102, 0.035) 46%,
+        rgba(0, 255, 102, 0.08) 49%,
+        transparent 60%
+      );
+      transform: translateX(-120%);
+      animation: panelSweep 8s ease-in-out infinite;
+    }
+
+    .panel-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 7px 13px;
+      color: rgba(0, 255, 102, 0.67);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      border-bottom: 1px solid rgba(0, 255, 102, 0.24);
+      background: rgba(0, 255, 102, 0.055);
+    }
+
+    .lights {
+      display: flex;
+      flex: none;
+      gap: 6px;
+    }
+
+    .light {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .light:nth-child(1) { color: #ff5f56; background: currentColor; }
+    .light:nth-child(2) { color: #ffbd2e; background: currentColor; }
+    .light:nth-child(3) { color: #27c93f; background: currentColor; }
+
+    .path {
+      min-width: 0;
+      margin-left: 5px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .live {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+      color: var(--green);
+    }
+
+    .live::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 9px var(--green);
+      animation: blink 1.3s steps(1) infinite;
+    }
+
+    .panel-body {
+      position: relative;
+      z-index: 2;
+      padding:
+        clamp(12px, 2.4vh, 24px)
+        clamp(14px, 4vw, 36px)
+        clamp(10px, 2vh, 20px);
+      text-align: center;
+    }
+
+    /* HUD brackets */
+    .bracket {
+      position: absolute;
+      z-index: 5;
+      width: 28px;
+      height: 28px;
+      pointer-events: none;
+      border-color: var(--green);
+      border-style: solid;
+      filter: drop-shadow(0 0 5px rgba(0, 255, 102, 0.7));
+    }
+
+    .bracket.tl {
+      top: -3px;
+      left: -3px;
+      border-width: 2px 0 0 2px;
+    }
+
+    .bracket.tr {
+      top: -3px;
+      right: -3px;
+      border-width: 2px 2px 0 0;
+    }
+
+    .bracket.bl {
+      bottom: -3px;
+      left: -3px;
+      border-width: 0 0 2px 2px;
+    }
+
+    .bracket.br {
+      right: -3px;
+      bottom: -3px;
+      border-width: 0 2px 2px 0;
+    }
+
+    .kicker {
+      color: rgba(234, 255, 241, 0.48);
+      font-family: "Share Tech Mono", monospace;
+      font-size: clamp(9px, 1.4vh, 12px);
+      letter-spacing: 0.38em;
+      text-transform: uppercase;
+    }
+
+    .kicker span {
+      color: var(--red);
+      text-shadow: 0 0 10px rgba(255, 41, 77, 0.65);
+    }
+
+    /* Centered circular avatar */
+    .avatar {
+      position: relative;
+      width: clamp(82px, 15vh, 124px);
+      aspect-ratio: 1;
+      margin: 8px auto 14px;
+    }
+
+    .avatar img {
+      position: relative;
+      z-index: 2;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border: 2px solid var(--green);
+      border-radius: 50%;
+      background: #020604;
+      box-shadow:
+        0 0 25px rgba(0, 255, 102, 0.4),
+        0 0 60px rgba(0, 255, 102, 0.12),
+        inset 0 0 15px rgba(0, 0, 0, 0.8);
+      filter: contrast(1.12) saturate(0.85);
+    }
+
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .ring-one {
+      inset: -9px;
+      z-index: 1;
+      border: 1px dashed rgba(0, 255, 102, 0.62);
+      border-top: 2px solid var(--green);
+      border-right-color: var(--cyan);
+      animation: rotate 8s linear infinite;
+    }
+
+    .ring-one::after {
+      content: "";
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    .ring-two {
+      inset: -17px;
+      z-index: 0;
+      opacity: 0.4;
+      border: 1px dotted rgba(0, 229, 255, 0.48);
+      border-bottom-color: transparent;
+      animation: reverseRotate 15s linear infinite;
+    }
+
+    /* Main glitch title */
+    .glitch {
+      position: relative;
+      display: inline-block;
+      margin: 0;
+      padding-left: 0.15em;
+      color: var(--white);
+      font-size: clamp(2.5rem, 12vw, 6rem);
+      font-weight: 700;
+      line-height: 0.95;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-shadow:
+        0 0 8px rgba(0, 255, 102, 0.85),
+        0 0 30px rgba(0, 255, 102, 0.28);
+    }
+
+    .glitch::before,
+    .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .glitch::before {
+      color: var(--red);
+      animation: glitchA 3.4s steps(1) infinite;
+    }
+
+    .glitch::after {
+      color: var(--cyan);
+      animation: glitchB 2.9s steps(1) infinite;
+    }
+
+    .access {
+      margin: 8px 0 13px;
+      color: rgba(234, 255, 241, 0.54);
+      font-family: "Share Tech Mono", monospace;
+      font-size: clamp(9px, 1.5vh, 12px);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .access strong {
+      color: var(--green);
+      font-weight: 400;
+    }
+
+    .access .danger {
+      color: var(--red);
+      text-shadow: 0 0 9px rgba(255, 41, 77, 0.6);
+    }
+
+    /* Terminal readout */
+    .terminal {
+      padding: 9px 12px;
+      overflow: hidden;
+      text-align: left;
+      color: rgba(174, 222, 191, 0.72);
+      font-size: clamp(9px, 1.4vh, 12px);
+      line-height: 1.55;
+      border: 1px solid rgba(0, 255, 102, 0.16);
+      background:
+        linear-gradient(90deg, rgba(0, 255, 102, 0.035), transparent),
+        rgba(0, 0, 0, 0.42);
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .log {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .ok {
+      color: var(--green);
+    }
+
+    .value {
+      color: var(--white);
+    }
+
+    .prompt {
+      color: var(--cyan);
+    }
+
+    .caret {
+      display: inline-block;
+      width: 7px;
+      height: 1em;
+      margin-left: 4px;
+      vertical-align: -2px;
+      background: var(--green);
+      box-shadow: 0 0 9px var(--green);
+      animation: blink 0.9s steps(1) infinite;
+    }
+
+    /* Telegram buttons */
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+      margin-top: 13px;
+    }
+
+    .action {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 0;
+      min-height: 49px;
+      padding: 8px 12px;
+      overflow: hidden;
+      color: var(--green);
+      text-decoration: none;
+      text-align: left;
+      border: 1px solid rgba(0, 255, 102, 0.5);
+      background: rgba(0, 255, 102, 0.045);
+      transition:
+        color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.15s ease;
+    }
+
+    .action::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: var(--green);
+      transform: scaleY(0);
+      transform-origin: bottom;
+      transition: transform 0.22s cubic-bezier(0.7, 0, 0.3, 1);
+    }
+
+    .action svg,
+    .action .button-copy {
+      position: relative;
+      z-index: 1;
+    }
+
+    .action svg {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .button-copy {
+      min-width: 0;
+    }
+
+    .button-copy b {
+      display: block;
+      font-size: clamp(9px, 1.4vh, 12px);
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .button-copy small {
+      display: block;
+      margin-top: 3px;
+      overflow: hidden;
+      opacity: 0.62;
+      font-size: 9px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .action.secondary {
+      color: var(--cyan);
+      border-color: rgba(0, 229, 255, 0.42);
+      background: rgba(0, 229, 255, 0.035);
+    }
+
+    .action.secondary::before {
+      background: var(--cyan);
+    }
+
+    .action:hover,
+    .action:focus-visible {
+      color: #00130a;
+      border-color: currentColor;
+      outline: none;
+      box-shadow: 0 0 24px rgba(0, 255, 102, 0.28);
+      transform: translateY(-2px);
+    }
+
+    .action.secondary:hover,
+    .action.secondary:focus-visible {
+      color: #001216;
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.25);
+    }
+
+    .action:hover::before,
+    .action:focus-visible::before {
+      transform: scaleY(1);
+    }
+
+    .action:active {
+      transform: scale(0.98);
+    }
+
+    /* Signature */
+    .signature {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 13px;
+      margin-top: 15px;
+      text-transform: uppercase;
+    }
+
+    .signature > span {
+      color: rgba(234, 255, 241, 0.43);
+      font-size: 9px;
+      letter-spacing: 0.3em;
+    }
+
+    .signature strong {
+      color: var(--red);
+      font-family: "Share Tech Mono", monospace;
+      font-size: clamp(16px, 2.5vh, 23px);
+      font-weight: 400;
+      letter-spacing: 0.25em;
+      text-shadow:
+        0 0 10px rgba(255, 41, 77, 0.8),
+        0 0 28px rgba(255, 41, 77, 0.3);
+      animation: redPulse 2.5s ease-in-out infinite;
+    }
+
+    /* Binary strip */
+    .ticker {
+      position: relative;
+      z-index: 2;
+      padding: 5px 0;
+      overflow: hidden;
+      color: rgba(0, 255, 102, 0.36);
+      font-family: "Share Tech Mono", monospace;
+      font-size: 9px;
+      letter-spacing: 0.22em;
+      white-space: nowrap;
+      border-top: 1px solid rgba(0, 255, 102, 0.17);
+      background: rgba(0, 0, 0, 0.24);
+      mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+    }
+
+    .ticker-track {
+      display: inline-block;
+      padding-left: 100%;
+      animation: ticker 25s linear infinite;
+    }
+
+    /* Animations */
+    @keyframes rotate {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes reverseRotate {
+      to { transform: rotate(-360deg); }
+    }
+
+    @keyframes blink {
+      0%, 45% { opacity: 1; }
+      50%, 100% { opacity: 0.18; }
+    }
+
+    @keyframes screenSweep {
+      to { top: 120%; }
+    }
+
+    @keyframes panelSweep {
+      0%, 55% { transform: translateX(-120%); }
+      80%, 100% { transform: translateX(120%); }
+    }
+
+    @keyframes ticker {
+      to { transform: translateX(-100%); }
+    }
+
+    @keyframes redPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    @keyframes glitchA {
+      0%, 88%, 94%, 100% {
+        opacity: 0;
+        transform: translate(0);
+      }
+      89% {
+        opacity: 0.8;
+        transform: translate(-6px, -2px);
+        clip-path: inset(8% 0 62% 0);
+      }
+      91% {
+        opacity: 0.8;
+        transform: translate(5px, 1px);
+        clip-path: inset(58% 0 16% 0);
+      }
+      93% {
+        opacity: 0.65;
+        transform: translate(-3px, 2px);
+        clip-path: inset(35% 0 38% 0);
+      }
+    }
+
+    @keyframes glitchB {
+      0%, 85%, 92%, 100% {
+        opacity: 0;
+        transform: translate(0);
+      }
+      86% {
+        opacity: 0.75;
+        transform: translate(6px, 2px);
+        clip-path: inset(62% 0 8% 0);
+      }
+      88% {
+        opacity: 0.75;
+        transform: translate(-5px, -1px);
+        clip-path: inset(16% 0 60% 0);
+      }
+      90% {
+        opacity: 0.6;
+        transform: translate(3px, -2px);
+        clip-path: inset(42% 0 32% 0);
+      }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 560px) {
+      .hud {
+        display: none;
+      }
+
+      .panel-bar {
+        font-size: 8px;
+      }
+
+      .action {
+        gap: 7px;
+        padding-inline: 8px;
+      }
+
+      .action svg {
+        width: 17px;
+        height: 17px;
+      }
+
+      .button-copy b {
+        letter-spacing: 0.06em;
+      }
+    }
+
+    @media (max-width: 350px) {
+      .button-copy small {
+        font-size: 7px;
+      }
+
+      .signature {
+        gap: 8px;
+      }
+
+      .signature strong {
+        letter-spacing: 0.16em;
+      }
+    }
+
+    @media (max-height: 600px) {
+      .panel-bar {
+        min-height: 28px;
+        padding-block: 5px;
+      }
+
+      .panel-body {
+        padding: 10px 18px;
+      }
+
+      .kicker {
+        display: none;
+      }
+
+      .avatar {
+        width: 74px;
+        margin: 2px auto 9px;
+      }
+
+      .ring-two {
+        inset: -12px;
+      }
+
+      .glitch {
+        font-size: clamp(38px, 8vh, 56px);
+      }
+
+      .access {
+        margin: 5px 0 8px;
+      }
+
+      .terminal {
+        padding: 6px 10px;
+      }
+
+      .terminal .log:not(.typed-row) {
+        display: none;
+      }
+
+      .actions {
+        margin-top: 8px;
+      }
+
+      .action {
+        min-height: 39px;
+        padding-block: 5px;
+      }
+
+      .signature {
+        margin-top: 8px;
+      }
+
+      .signature strong {
+        font-size: 16px;
+      }
+
+      .ticker {
+        display: none;
+      }
+    }
+
+    @media (max-height: 420px) {
+      body {
+        padding: 6px;
+      }
+
+      .shell {
+        width: min(700px, 97vw);
+        max-height: calc(100dvh - 12px);
+      }
+
+      .hud {
+        display: none;
+      }
+
+      .panel-bar {
+        min-height: 22px;
+        padding: 3px 10px;
+        font-size: 8px;
+      }
+
+      .light {
+        width: 6px;
+        height: 6px;
+      }
+
+      .panel-body {
+        padding: 6px 14px;
+      }
+
+      .avatar {
+        width: 52px;
+        margin: 0 auto 5px;
+      }
+
+      .avatar img {
+        border-width: 1px;
+      }
+
+      .ring-one {
+        inset: -5px;
+      }
+
+      .ring-two {
+        display: none;
+      }
+
+      .glitch {
+        font-size: 34px;
+      }
+
+      .access {
+        margin: 3px 0 5px;
+        font-size: 8px;
+      }
+
+      .terminal {
+        padding: 4px 8px;
+        font-size: 8px;
+      }
+
+      .actions {
+        gap: 7px;
+        margin-top: 6px;
+      }
+
+      .action {
+        min-height: 30px;
+        padding: 4px 8px;
+      }
+
+      .button-copy b {
+        font-size: 8px;
+      }
+
+      .button-copy small {
+        display: none;
+      }
+
+      .signature {
+        margin-top: 5px;
+      }
+
+      .signature > span {
+        font-size: 7px;
+      }
+
+      .signature strong {
+        font-size: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+
+      .sweep {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="matrix" aria-hidden="true"></canvas>
+  <div class="grid" aria-hidden="true"></div>
+  <div class="sweep" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <aside class="hud hud-left" aria-hidden="true">
+    <div>root@alone:~#</div>
+    <div>session: <span id="session">0x0000</span></div>
+    <div>local time: <span id="clock">00:00:00</span></div>
+    <div>node: <span>TEAM ALONE</span></div>
+  </aside>
+
+  <aside class="hud hud-right" aria-hidden="true">
+    <div>protocol: alone</div>
+    <div>uplink: <span>stable</span></div>
+    <div>signal: <span>encrypted</span></div>
+    <div>status: <span>online</span></div>
+  </aside>
+
+  <main class="shell">
+    <section class="panel" aria-label="Alone Team terminal">
+      <span class="bracket tl" aria-hidden="true"></span>
+      <span class="bracket tr" aria-hidden="true"></span>
+      <span class="bracket bl" aria-hidden="true"></span>
+      <span class="bracket br" aria-hidden="true"></span>
+
+      <header class="panel-bar">
+        <div class="lights" aria-hidden="true">
+          <span class="light"></span>
+          <span class="light"></span>
+          <span class="light"></span>
+        </div>
+        <span class="path">root@alone:/coder/alone_team</span>
+        <span class="live">Live</span>
+      </header>
+
+      <div class="panel-body">
+        <div class="kicker">
+          <span>[</span> System Owner <span>]</span>
+        </div>
+
+        <div class="avatar">
+          <div class="ring ring-one" aria-hidden="true"></div>
+          <div class="ring ring-two" aria-hidden="true"></div>
+          <img
+            src="https://i.hizliresim.com/33mupa5.jpg"
+            alt="Alone Team avatar"
+            draggable="false"
+          >
+        </div>
+
+        <h1 class="glitch" data-text="ALONE">ALONE</h1>
+
+        <div class="access">
+          <span class="danger">Access:</span> Root
+          &nbsp;//&nbsp;
+          Trace: <strong>0x00</strong>
+        </div>
+
+        <div class="terminal" aria-label="Decorative terminal output">
+          <div class="log">
+            <span class="ok">[ OK ]</span>
+            encrypted channel ..........
+            <span class="value">ONLINE</span>
+          </div>
+          <div class="log">
+            <span class="ok">[ OK ]</span>
+            identity signature .........
+            <span class="value">ALONE</span>
+          </div>
+          <div class="log typed-row">
+            <span class="prompt">root@alone:~#</span>
+            <span id="typed"></span><span class="caret" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <nav class="actions" aria-label="Telegram links">
+          <a
+            class="action"
+            href="https://t.me/hack_al0ne"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open Alone Telegram channel"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21.9 4.6 18.8 19c-.2 1.1-.9 1.4-1.8.9l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.3 12.7l-4.8-1.5c-1-.3-1-1 .2-1.5l18.8-7.2c.9-.3 1.6.2 1.4 2.1Z"/>
+            </svg>
+            <span class="button-copy">
+              <b>Telegram Channel</b>
+              <small>@hack_al0ne</small>
+            </span>
+          </a>
+
+          <a
+            class="action secondary"
+            href="https://t.me/hello_alone_bot"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open Alone Telegram contact"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21.9 4.6 18.8 19c-.2 1.1-.9 1.4-1.8.9l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.3 12.7l-4.8-1.5c-1-.3-1-1 .2-1.5l18.8-7.2c.9-.3 1.6.2 1.4 2.1Z"/>
+            </svg>
+            <span class="button-copy">
+              <b>Contact</b>
+              <small>@hello_alone_bot</small>
+            </span>
+          </a>
+        </nav>
+
+        <div class="signature" aria-label="Touch by Alone TEAM">
+          <span>Touch by</span>
+          <strong>Alone TEAM</strong>
+        </div>
+      </div>
+
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker-track" id="ticker"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* Matrix background */
+    const canvas = document.getElementById("matrix");
+    const ctx = canvas.getContext("2d");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const glyphs = "アイウエオカキクケコサシスセソ01ALONE{}[]<>/$#@*+=-";
+
+    let viewportWidth = 0;
+    let viewportHeight = 0;
+    let columns = [];
+    let fontSize = 14;
+    let previousFrame = 0;
+
+    function resizeMatrix() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+
+      viewportWidth = window.innerWidth;
+      viewportHeight = window.innerHeight;
+      fontSize = viewportWidth < 480 ? 12 : 14;
+
+      canvas.width = Math.floor(viewportWidth * dpr);
+      canvas.height = Math.floor(viewportHeight * dpr);
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = "#010403";
+      ctx.fillRect(0, 0, viewportWidth, viewportHeight);
+
+      columns = Array.from(
+        { length: Math.ceil(viewportWidth / fontSize) },
+        () => Math.random() * -70
+      );
+    }
+
+    function drawMatrix(timestamp) {
+      requestAnimationFrame(drawMatrix);
+
+      if (timestamp - previousFrame < 50) return;
+      previousFrame = timestamp;
+
+      ctx.fillStyle = "rgba(1, 4, 3, 0.11)";
+      ctx.fillRect(0, 0, viewportWidth, viewportHeight);
+      ctx.font = fontSize + "px 'Fira Code', monospace";
+
+      for (let i = 0; i < columns.length; i++) {
+        const character = glyphs[Math.floor(Math.random() * glyphs.length)];
+        const x = i * fontSize;
+        const y = columns[i] * fontSize;
+
+        ctx.fillStyle = Math.random() > 0.975 ? "#e4ffec" : "#00ff66";
+        ctx.fillText(character, x, y);
+
+        if (y > viewportHeight && Math.random() > 0.97) {
+          columns[i] = 0;
+        }
+
+        columns[i] += 0.72;
+      }
+    }
+
+    resizeMatrix();
+    window.addEventListener("resize", resizeMatrix, { passive: true });
+
+    if (!reducedMotion) {
+      requestAnimationFrame(drawMatrix);
+    }
+
+    /* Terminal typing effect */
+    const terminalLines = [
+      "whoami --verbose  ->  ALONE",
+      "./initialize --team alone_team",
+      "./connect --channel hack_al0ne",
+      "echo 'Touch by Alone TEAM'",
+      "status --signal  ->  UNDETECTED"
+    ];
+
+    const typedElement = document.getElementById("typed");
+    let lineIndex = 0;
+    let characterIndex = 0;
+    let deleting = false;
+
+    function typeTerminal() {
+      const text = terminalLines[lineIndex];
+
+      if (!deleting) {
+        characterIndex++;
+        typedElement.textContent = text.slice(0, characterIndex);
+
+        if (characterIndex >= text.length) {
+          deleting = true;
+          setTimeout(typeTerminal, 1500);
+          return;
+        }
+      } else {
+        characterIndex--;
+        typedElement.textContent = text.slice(0, characterIndex);
+
+        if (characterIndex <= 0) {
+          deleting = false;
+          characterIndex = 0;
+          lineIndex = (lineIndex + 1) % terminalLines.length;
+          setTimeout(typeTerminal, 300);
+          return;
+        }
+      }
+
+      setTimeout(typeTerminal, deleting ? 20 : 48);
+    }
+
+    if (reducedMotion) {
+      typedElement.textContent = terminalLines[0];
+    } else {
+      typeTerminal();
+    }
+
+    /* Clock and randomized decorative session ID */
+    const clock = document.getElementById("clock");
+
+    function updateClock() {
+      clock.textContent = new Date().toLocaleTimeString("en-GB", {
+        hour12: false
+      });
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    document.getElementById("session").textContent =
+      "0x" + Math.floor(Math.random() * 0xFFFF)
+        .toString(16)
+        .toUpperCase()
+        .padStart(4, "0");
+
+    /* Decorative binary transmission */
+    let binary = "";
+
+    for (let i = 0; i < 240; i++) {
+      binary += Math.random() > 0.5 ? "1" : "0";
+    }
+
+    document.getElementById("ticker").textContent =
+      binary +
+      "  // ALONE TEAM // CONNECTION ESTABLISHED // TOUCH BY ALONE TEAM //  " +
+      binary;
+
+    console.log(
+      "%c ALONE TEAM ",
+      "background:#00ff66;color:#001408;font-size:20px;font-weight:bold;padding:4px 12px"
+    );
+    console.log(
+      "%c Touch by Alone TEAM",
+      "color:#ff294d;font-size:13px;letter-spacing:2px"
+    );
+  </script>
+</body>
+</html>

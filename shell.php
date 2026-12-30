@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alone</title>
+
+    <link rel="icon" type="image/jpeg" href="https://i.hizliresim.com/czkuiplsb.jpg">
+    <link rel="apple-touch-icon" href="https://i.hizliresim.com/czkuiplsb.jpg">
+
+    <title>Xod</title>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -581,7 +585,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <div class="title">Alone</div>
+            <div class="title">Xod</div>
             
             <?php
             set_time_limit(0);
@@ -596,8 +600,8 @@
 
             function author() {
                 echo '<div class="footer">
-                        <a href="https://t.me/hello_alone_bot" class="bot-link" target="_blank">
-                            <span>@hello_alone_bot</span>
+                        <a href="https://t.me/xod_chat_bot" class="bot-link" target="_blank">
+                            <span>@xod_chat_bot</span>
                         </a>
                       </div>';
                 exit();
